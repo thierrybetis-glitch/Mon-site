@@ -1,0 +1,496 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Promos du magasin</title><meta name="claude:search" content="Vitrine de promotions d'un magasin : liste de produits en promo avec prix barrés et dates de fin, panier de réservation et message e-mail prêt à envoyer. Un accès administrateur permet au commerçant d'ajouter, modifier et supprimer ses promos. Aussi appelé catalogue de promos, bons plans, réservation en magasin."><meta name="claude:viewport-fit-sides" content="cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;700&display=swap"><style id="css">
+/* Layout: étiquette de prix. Grille de cartes typographiques, panneau de réservation en bas, espace pro repliable en haut. */
+:root{
+  --bg:#f4f6f1; --surface:#ffffff; --ink:#14231c; --muted:#566860; --line:#dce3da;
+  --accent:#cf3a22; --on-accent:#ffffff; --brand:#0f5a43; --on-brand:#ffffff; --tint:#e8efe6;
+  --font-display:'Bricolage Grotesque',system-ui,sans-serif; --font-body:'DM Sans',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1511; --surface:#15201a; --ink:#edf3ee; --muted:#9cb0a5; --line:#243430;
+    --accent:#ff7254; --on-accent:#1a0a05; --brand:#5fd0a3; --on-brand:#07150e; --tint:#1b2b24;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1511; --surface:#15201a; --ink:#edf3ee; --muted:#9cb0a5; --line:#243430;
+  --accent:#ff7254; --on-accent:#1a0a05; --brand:#5fd0a3; --on-brand:#07150e; --tint:#1b2b24;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px 96px;
+}
+.wrap{max-width:1040px; margin:0 auto; display:flex; flex-direction:column; gap:32px}
+h1,h2,h3{font-family:var(--font-display); margin:0; text-wrap:balance; line-height:1.1}
+h1{font-size:clamp(1.9rem,5vw,2.8rem); font-weight:700; letter-spacing:-.01em}
+h2{font-size:1.5rem; font-weight:700}
+h3{font-size:1.15rem; font-weight:600}
+p{margin:0}
+.top{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap}
+.top>div{min-width:0}
+.info{display:flex; flex-wrap:wrap; gap:4px 18px; color:var(--muted); margin-top:10px; font-size:.95rem}
+button{font:inherit; cursor:pointer}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.btn{background:var(--brand); color:var(--on-brand); border:0; border-radius:10px; padding:11px 18px; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; min-height:44px}
+.btn[aria-disabled="true"]{opacity:.45; pointer-events:none}
+.btn.ghost,.ghost{background:transparent; color:var(--ink); border:1.5px solid var(--line)}
+.btn.small{padding:6px 12px; min-height:36px; font-size:.9rem}
+.sectionhead{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:16px}
+.sectionhead p{color:var(--muted); font-size:.95rem}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:10px; min-width:0}
+.card.over{opacity:.6}
+.photo{display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:10px; background:var(--tint)}
+.pphoto{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.pphoto img{width:88px; height:66px; object-fit:cover; border-radius:8px; background:var(--tint)}
+.pphoto .acts{display:flex; gap:8px; flex-wrap:wrap}
+.lockform{display:flex; flex-direction:column; gap:12px; max-width:360px}
+.fld.chk{flex-direction:row; align-items:center; gap:8px}
+.fld.chk input{width:auto}
+.tags{display:flex; flex-wrap:wrap; gap:6px; min-height:26px}
+.tag{font-size:.78rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:3px 9px; border-radius:999px; background:var(--tint); color:var(--muted)}
+.tag.pct{background:var(--accent); color:var(--on-accent)}
+.desc{color:var(--muted); font-size:.95rem; overflow-wrap:anywhere}
+.price{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-top:auto; padding-top:6px}
+.now{font-family:var(--font-display); font-weight:700; font-size:2rem; color:var(--accent); font-variant-numeric:tabular-nums; line-height:1}
+.was{color:var(--muted); text-decoration:line-through; font-variant-numeric:tabular-nums}
+.until{font-size:.88rem; color:var(--muted)}
+.qty{display:flex; align-items:center; gap:10px}
+.qty .n{min-width:2ch; text-align:center; font-weight:700; font-variant-numeric:tabular-nums}
+.qty button.step{width:44px; height:44px; border-radius:10px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); font-size:1.3rem; line-height:1}
+.empty{background:var(--surface); border:1px dashed var(--line); border-radius:14px; padding:28px; color:var(--muted)}
+.reserve{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:clamp(16px,3vw,28px); display:flex; flex-direction:column; gap:18px}
+.cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px}
+.cols>*{min-width:0}
+.lines{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+.lines li{display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); padding-bottom:6px}
+.lines li span:last-child{font-variant-numeric:tabular-nums; white-space:nowrap}
+.total{display:flex; justify-content:space-between; font-weight:700; margin-top:10px}
+.fld{display:flex; flex-direction:column; gap:4px; font-size:.9rem; color:var(--muted); min-width:0}
+.fld.wide{grid-column:1/-1}
+input,textarea{font:inherit; color:var(--ink); background:var(--bg); border:1.5px solid var(--line); border-radius:10px; padding:10px 12px; width:100%; min-width:0}
+textarea{resize:vertical}
+.msg{font-size:.9rem; min-height:1.3em}
+.mailbox{display:flex; flex-wrap:wrap; align-items:center; gap:10px; background:var(--tint); border-radius:12px; padding:12px 14px}
+.mailbox code{font:inherit; font-weight:700; user-select:all; overflow-wrap:anywhere}
+.actions{display:flex; flex-wrap:wrap; gap:10px}
+.note{font-size:.88rem; color:var(--muted)}
+.pro{background:var(--surface); border:2px solid var(--brand); border-radius:16px; padding:clamp(16px,3vw,28px); display:flex; flex-direction:column; gap:20px}
+.pro fieldset{border:0; padding:0; margin:0; display:flex; flex-direction:column; gap:12px; min-width:0}
+.pro legend{font-family:var(--font-display); font-weight:700; font-size:1.15rem; padding:0; margin-bottom:8px}
+.fgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px}
+.ped{border:1px solid var(--line); border-radius:12px; padding:14px; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px}
+.ped .wide{grid-column:1/-1}
+.ped .row{grid-column:1/-1; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+.pill{position:fixed; right:max(16px,env(safe-area-inset-right,0px)); bottom:calc(16px + env(safe-area-inset-bottom,0px)); background:var(--brand); color:var(--on-brand); border:0; border-radius:999px; padding:12px 20px; font-weight:700; box-shadow:0 4px 14px rgba(0,0,0,.25); min-height:48px}
+footer{color:var(--muted); font-size:.9rem}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}.card:hover{border-color:var(--brand)}}
+</style><script id="state" type="application/json">{"setup":true,"shop":{"name":"","email":"thierrybetis@gmail.com","phone":"","address":"","hours":""},"promos":[{"id":"ex1","title":"Riz parfumé, sac de 5 kg","desc":"Riz long grain pour le quotidien.","price":7.9,"old":10.5,"until":"2026-12-31","img":"2b04ced0896af529570741b6bcc349cb","example":false},{"id":"ex2","title":"Café moulu 250 g","desc":"Paquet de 250 g, mouture classique.","price":2.99,"old":3.99,"until":"2026-12-24","img":"","example":true},{"id":"ex3","title":"Pack de 6 jus de fruits","desc":"Six briques d'un litre, saveurs assorties.","price":5.5,"old":7.2,"until":"2027-01-10","img":"","example":true}],"pro":{"salt":"b654bf7db1d57eec401be186930f3101","iter":200000,"hash":"3c4a01eb782f7864567d7be684c7e3e77c5750b4995e1373a57f5bc270d35060"}}</script><div id="app"></div><script id="code">
+(function(){
+var TITLE="Promos du magasin";
+var META=`<meta name="claude:search" content="Vitrine de promotions d'un magasin : liste de produits en promo avec prix barrés et dates de fin, panier de réservation et message e-mail prêt à envoyer. Un accès administrateur permet au commerçant d'ajouter, modifier et supprimer ses promos. Aussi appelé catalogue de promos, bons plans, réservation en magasin."><meta name="claude:viewport-fit-sides" content="cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;700&display=swap">`;
+var RESET=":root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}";
+var money=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
+var $=function(id){return document.getElementById(id)};
+var state=JSON.parse($("state").textContent);
+var draft=null, canEdit=false, art=null, assets=null, basket={}, codeDraft={value:"",remove:false}, fails=0, lockUntil=0;
+
+function el(tag,props){
+  var e=document.createElement(tag);
+  for(var k in (props||{})){
+    var v=props[k];
+    if(k==="class")e.className=v;
+    else if(k==="text")e.textContent=v;
+    else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v);
+    else if(v===true)e.setAttribute(k,"");
+    else if(v!==false&&v!=null)e.setAttribute(k,v);
+  }
+  for(var i=2;i<arguments.length;i++){ if(arguments[i]!=null)e.append(arguments[i]); }
+  return e;
+}
+function todayISO(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fmtDate(s){return new Date(s+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}
+function cur(){return draft||state}
+function uid(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function num(v){var n=parseFloat(String(v).replace(",","."));return isFinite(n)&&n>=0?n:null}
+function imgOk(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{8,64}$/.test(id)}
+function validEmail(s){return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(s||"")}
+function visible(){var t=todayISO();return cur().promos.filter(function(p){return draft||!(p.until&&p.until<t)})}
+
+/* ---------- squelette ---------- */
+$("app").innerHTML=`
+<div class="wrap">
+  <header class="top">
+    <div><h1 id="shopName"></h1><p class="info" id="shopInfo"></p></div>
+    <button class="btn ghost" id="proBtn" type="button" hidden>Accès administrateur</button>
+  </header>
+  <section class="pro" id="pro" hidden aria-label="Accès administrateur"></section>
+  <main>
+    <div class="sectionhead"><h2>Promotions en cours</h2><p id="count"></p></div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>Aucune promotion en cours pour le moment. Revenez bientôt.</p>
+  </main>
+  <section class="reserve" id="reserve" aria-label="Réservation">
+    <div><h2>Réserver par e-mail</h2><p class="note" style="margin-top:6px">Choisissez vos produits ci-dessus, remplissez vos coordonnées, puis envoyez le message au magasin. Le magasin confirme ensuite la disponibilité.</p></div>
+    <div class="cols">
+      <div>
+        <h3 style="margin-bottom:10px">Ma sélection</h3>
+        <ul class="lines" id="lines"></ul>
+        <p class="note" id="noSel">Aucun produit sélectionné.</p>
+        <div class="total" id="totalRow" hidden><span>Total estimé</span><span id="total"></span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <label class="fld" for="cName"><span>Votre nom</span><input id="cName" autocomplete="name"></label>
+        <label class="fld" for="cPhone"><span>Votre téléphone (facultatif)</span><input id="cPhone" type="tel" autocomplete="tel"></label>
+        <label class="fld" for="cNote"><span>Remarque (facultatif)</span><input id="cNote" placeholder="Ex. : je passe samedi matin"></label>
+      </div>
+    </div>
+    <label class="fld" for="cMsg"><span>Message à envoyer au magasin</span><textarea id="cMsg" rows="9" readonly></textarea></label>
+    <div class="actions">
+      <a class="btn" id="mailto" aria-disabled="true">Ouvrir ma messagerie</a>
+      <a class="btn" id="gmail" target="_blank" rel="noopener" aria-disabled="true">Envoyer avec Gmail</a>
+      <button class="btn ghost" id="copyMsg" type="button">Copier le message</button>
+    </div>
+    <p class="msg" id="copyOk" role="status"></p>
+    <div class="mailbox" id="mailbox"><span>Adresse du magasin :</span><code id="shopEmail"></code><button class="btn ghost small" id="copyMail" type="button">Copier l'adresse</button></div>
+    <p class="note">Ces boutons ouvrent un e-mail déjà rédigé pour le magasin : il faut ensuite appuyer sur Envoyer dans votre messagerie, sinon rien n'est envoyé. Selon votre appareil, « Ouvrir ma messagerie » peut ne rien faire : utilisez alors Gmail, ou copiez le message et envoyez-le à l'adresse ci-dessus.</p>
+  </section>
+  <footer id="foot" hidden>Vous êtes le commerçant ? Ouvrez cette page depuis votre compte Claude autorisé pour modifier les promos.</footer>
+</div>
+<button class="pill" id="pill" type="button" hidden></button>`;
+
+/* ---------- rendu public ---------- */
+function renderHead(){
+  var s=cur().shop;
+  $("shopName").textContent=s.name||"Mon magasin";
+  var info=$("shopInfo"); info.replaceChildren();
+  [s.address,s.hours,s.phone].forEach(function(t){ if(t)info.append(el("span",{text:t})) });
+  var mail=validEmail(s.email);
+  $("shopEmail").textContent=mail?s.email:"Adresse e-mail pas encore indiquée par le magasin";
+  $("copyMail").hidden=!mail;
+}
+function setQty(id,q){ if(q<=0)delete basket[id]; else basket[id]=Math.min(q,99); renderGrid(); renderBasket(); }
+function renderGrid(){
+  var g=$("grid"); g.replaceChildren();
+  var list=visible(), t=todayISO();
+  $("empty").hidden=list.length>0;
+  $("count").textContent=list.length?(list.length+(list.length>1?" produits":" produit")):"";
+  list.forEach(function(p){
+    var over=p.until&&p.until<t;
+    var tags=el("div",{class:"tags"});
+    if(p.old&&p.price!=null&&p.old>p.price)tags.append(el("span",{class:"tag pct",text:"-"+Math.round((1-p.price/p.old)*100)+" %"}));
+    if(p.example)tags.append(el("span",{class:"tag",text:"Exemple"}));
+    if(over)tags.append(el("span",{class:"tag",text:"Terminée"}));
+    var price=el("div",{class:"price"});
+    if(p.price!=null){price.append(el("span",{class:"now",text:money.format(p.price)}));
+      if(p.old&&p.old>p.price)price.append(el("span",{class:"was",text:money.format(p.old)}));
+    } else price.append(el("span",{class:"was",text:"Prix en magasin"}));
+    var q=basket[p.id]||0, ctl;
+    if(q>0){
+      ctl=el("div",{class:"qty"},
+        el("button",{class:"step",type:"button","aria-label":"Retirer un "+(p.title||"produit"),text:"−",onclick:function(){setQty(p.id,q-1)}}),
+        el("span",{class:"n",text:String(q),"aria-live":"polite"}),
+        el("button",{class:"step",type:"button","aria-label":"Ajouter un "+(p.title||"produit"),text:"+",onclick:function(){setQty(p.id,q+1)}}));
+    } else {
+      ctl=el("div",{class:"qty"},el("button",{class:"btn",type:"button",text:"Réserver",disabled:!!over,onclick:function(){setQty(p.id,1)}}));
+    }
+    g.append(el("article",{class:"card"+(over?" over":"")},
+      imgOk(p.img)?el("img",{class:"photo",src:"/_blob/"+p.img,alt:p.title||"",loading:"lazy"}):null,
+      tags,
+      el("h3",{text:p.title||"Sans titre"}),
+      p.desc?el("p",{class:"desc",text:p.desc}):null,
+      price,
+      p.until?el("p",{class:"until",text:(over?"Terminée le ":"Jusqu'au ")+fmtDate(p.until)}):null,
+      ctl));
+  });
+}
+function selection(){
+  var ids=visible(), out=[];
+  ids.forEach(function(p){ if(basket[p.id]>0)out.push({p:p,q:basket[p.id]}) });
+  return out;
+}
+function buildMessage(sel){
+  var lines=["Bonjour,","","Je souhaite réserver :"], total=0, unknown=false;
+  sel.forEach(function(x){
+    var pr=x.p.price;
+    lines.push("- "+x.q+" × "+(x.p.title||"Produit")+(pr!=null?" ("+money.format(pr)+" l'unité)":""));
+    if(pr!=null)total+=pr*x.q; else unknown=true;
+  });
+  if(sel.length&&!unknown)lines.push("","Total estimé : "+money.format(total));
+  var n=$("cName").value.trim(), ph=$("cPhone").value.trim(), no=$("cNote").value.trim();
+  lines.push("");
+  if(n)lines.push("Nom : "+n);
+  if(ph)lines.push("Téléphone : "+ph);
+  if(no)lines.push("Remarque : "+no);
+  lines.push("","Merci de me confirmer la disponibilité.");
+  return lines.join("\n");
+}
+function renderBasket(){
+  var sel=selection(), ul=$("lines"), total=0, unknown=false;
+  ul.replaceChildren();
+  sel.forEach(function(x){
+    var pr=x.p.price; if(pr!=null)total+=pr*x.q; else unknown=true;
+    ul.append(el("li",null,el("span",{text:x.q+" × "+(x.p.title||"Produit")}),el("span",{text:pr!=null?money.format(pr*x.q):"—"})));
+  });
+  $("noSel").hidden=sel.length>0;
+  $("totalRow").hidden=!sel.length||unknown;
+  $("total").textContent=money.format(total);
+  var count=sel.reduce(function(a,x){return a+x.q},0);
+  var pill=$("pill"); pill.hidden=count===0; pill.textContent="Ma réservation ("+count+")";
+  updateMessage(sel);
+}
+function updateMessage(sel){
+  sel=sel||selection();
+  var msg=buildMessage(sel); $("cMsg").value=sel.length?msg:"";
+  var a=$("mailto"), email=cur().shop.email, ok=sel.length>0&&validEmail(email);
+  if(ok){
+    a.setAttribute("href","mailto:"+email+"?subject="+encodeURIComponent("Réservation de produits en promo")+"&body="+encodeURIComponent(msg));
+    a.setAttribute("aria-disabled","false");
+  } else { a.removeAttribute("href"); a.setAttribute("aria-disabled","true"); }
+  var g=$("gmail");
+  if(ok){
+    g.setAttribute("href","https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(email)+"&su="+encodeURIComponent("Réservation de produits en promo")+"&body="+encodeURIComponent(msg));
+    g.setAttribute("aria-disabled","false");
+  } else { g.removeAttribute("href"); g.setAttribute("aria-disabled","true"); }
+  $("copyMsg").disabled=!sel.length;
+}
+function flash(text){ var m=$("copyOk"); m.textContent=text; setTimeout(function(){ if(m.textContent===text)m.textContent=""},4000) }
+$("copyMsg").addEventListener("click",function(){
+  var ta=$("cMsg"), v=ta.value; if(!v)return;
+  var fallback=function(){ta.focus();ta.select();flash("Message sélectionné : copiez-le avec Ctrl+C ou en appui long.")};
+  try{ navigator.clipboard.writeText(v).then(function(){flash("Message copié.")},fallback) }catch(e){fallback()}
+});
+$("copyMail").addEventListener("click",function(){
+  var v=cur().shop.email;
+  try{ navigator.clipboard.writeText(v).then(function(){flash("Adresse copiée.")},function(){flash("Sélectionnez l'adresse et copiez-la.")}) }catch(e){flash("Sélectionnez l'adresse et copiez-la.")}
+});
+["cName","cPhone","cNote"].forEach(function(id){$(id).addEventListener("input",function(){updateMessage()})});
+$("pill").addEventListener("click",function(){$("reserve").scrollIntoView({behavior:"smooth",block:"start"})});
+function refresh(){renderHead();renderGrid();renderBasket()}
+
+/* ---------- espace pro ---------- */
+function field(label,id,val,onin,o){
+  o=o||{};
+  var inp=o.area?el("textarea",{id:id,rows:2}):el("input",{id:id,type:o.type||"text"});
+  if(o.step)inp.step=o.step; if(o.min!=null)inp.min=o.min; if(o.ph)inp.placeholder=o.ph; if(o.auto)inp.autocomplete=o.auto;
+  inp.value=val==null?"":val;
+  inp.addEventListener("input",function(){onin(inp.value)});
+  return el("label",{class:"fld"+(o.wide?" wide":""),for:id},el("span",{text:label}),inp);
+}
+async function shrink(f){
+  var url="";
+  try{
+    url=URL.createObjectURL(f);
+    var img=await new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=rej;i.src=url});
+    var w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,1200/Math.max(w,h));
+    var c=document.createElement("canvas"); c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k));
+    var x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+    var b=await new Promise(function(res){c.toBlob(res,"image/jpeg",0.85)});
+    if(b&&b.size>0&&b.size<f.size)return b;
+  }catch(e){}
+  finally{ if(url)URL.revokeObjectURL(url) }
+  return f;
+}
+function photoBlock(p,touch){
+  var wrap=el("div",{class:"wide pphoto"});
+  if(!assets){wrap.append(el("span",{class:"note",text:"L'ajout de photos n'est pas disponible avec ce compte."}));return wrap}
+  if(imgOk(p.img))wrap.append(el("img",{src:"/_blob/"+p.img,alt:"Photo de "+(p.title||"l'article")}));
+  var status=el("span",{class:"note",role:"status"});
+  var file=el("input",{type:"file",accept:"image/jpeg,image/png,image/webp",hidden:true,id:"i-"+p.id,"aria-label":"Choisir une photo"});
+  file.addEventListener("change",async function(){
+    var f=file.files&&file.files[0]; if(!f)return;
+    status.textContent="Envoi de la photo…";
+    try{
+      var r=await assets.upload(await shrink(f));
+      p.img=r.id; touch(); renderPro(); refresh();
+    }catch(e){
+      var c=e&&e.code;
+      status.textContent=c==="unsupported_type"?(e.message||"Format non accepté. Utilisez une photo JPEG, PNG ou WebP.")
+        :c==="too_large"?"La photo est trop lourde."
+        :c==="quota_or_state"?"L'espace de stockage des photos est plein."
+        :c==="rate_limited"?"Trop d'envois rapprochés. Patientez un instant."
+        :"La photo n'a pas pu être envoyée. Réessayez.";
+    }
+  });
+  var acts=el("div",{class:"acts"},
+    el("button",{class:"btn ghost small",type:"button",text:imgOk(p.img)?"Changer la photo":"Ajouter une photo",onclick:function(){file.click()}}));
+  if(imgOk(p.img))acts.append(el("button",{class:"btn ghost small",type:"button",text:"Retirer la photo",onclick:function(){p.img="";touch();renderPro();refresh()}}));
+  wrap.append(acts,status,file);
+  return wrap;
+}
+function hex(buf){return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("")}
+function unhex(s){var a=new Uint8Array(s.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(s.substr(i*2,2),16);return a}
+async function derive(code,saltHex,iter){
+  var key=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveBits"]);
+  var bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:unhex(saltHex),iterations:iter},key,256);
+  return hex(bits);
+}
+async function makePro(code){
+  var salt=hex(crypto.getRandomValues(new Uint8Array(16))), iter=200000;
+  return {salt:salt,iter:iter,hash:await derive(code,salt,iter)};
+}
+function same(a,b){if(a.length!==b.length)return false;var d=0;for(var i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}
+function showLock(){
+  var box=$("pro"); box.hidden=false; box.replaceChildren();
+  var inp=el("input",{id:"lockCode",type:"password",autocomplete:"current-password"});
+  var msg=el("p",{class:"msg",role:"status"});
+  var form=el("form",{class:"lockform"},
+    el("label",{class:"fld",for:"lockCode"},el("span",{text:"Code d'accès pro"}),inp),
+    el("div",{class:"actions"},
+      el("button",{class:"btn",type:"submit",text:"Déverrouiller"}),
+      el("button",{class:"btn ghost",type:"button",text:"Annuler",onclick:function(){box.hidden=true}})),
+    msg);
+  form.addEventListener("submit",async function(ev){
+    ev.preventDefault();
+    if(Date.now()<lockUntil){msg.textContent="Trop d'essais. Patientez quelques secondes.";return}
+    if(!inp.value)return;
+    try{
+      var h=await derive(inp.value,state.pro.salt,state.pro.iter);
+      if(same(h,state.pro.hash)){openPro();return}
+    }catch(e){msg.textContent="Le code ne peut pas être vérifié dans cet affichage.";return}
+    fails++; if(fails>=5){lockUntil=Date.now()+30000;fails=0}
+    msg.textContent="Code incorrect."; inp.select();
+  });
+  box.append(el("div",null,el("h2",{text:"Accès administrateur"}),el("p",{class:"note",style:"margin-top:6px",text:"Entrez votre code pour modifier les promos."})),form);
+  inp.focus();
+}
+function codeFieldset(){
+  var fs=el("fieldset",null,el("legend",{text:"Code d'accès pro"}));
+  if(!(window.crypto&&crypto.subtle)){fs.append(el("p",{class:"note",text:"Le code d'accès n'est pas disponible dans cet affichage."}));return fs}
+  var has=!!(state.pro&&state.pro.hash);
+  fs.append(el("p",{class:"note",text:has?"Un code est défini : il est demandé avant d'ouvrir cet espace. Laissez le champ vide pour le garder.":"Aucun code défini : toute personne qui a un accès en modification ouvre cet espace directement. Choisissez un code d'au moins 6 caractères."}));
+  fs.append(field(has?"Nouveau code":"Code d'accès","f-code",codeDraft.value,function(v){codeDraft.value=v},{type:"password",auto:"new-password"}));
+  if(has){
+    var cb=el("input",{type:"checkbox",id:"f-nocode"}); cb.checked=codeDraft.remove;
+    cb.addEventListener("change",function(){codeDraft.remove=cb.checked});
+    fs.append(el("label",{class:"fld chk",for:"f-nocode"},cb,el("span",{text:"Retirer le code"})));
+  }
+  fs.append(el("p",{class:"note",text:"Le code ne remplace pas l'accès par compte : pour enregistrer, il faut aussi un compte Claude autorisé en modification. En cas d'oubli, demandez à Claude de réinitialiser le code."}));
+  return fs;
+}
+function renderPro(){
+  var box=$("pro"); box.replaceChildren();
+  if(!draft){box.hidden=true;return}
+  box.hidden=false;
+  var s=draft.shop;
+  box.append(el("div",null,el("h2",{text:"Accès administrateur"}),
+    el("p",{class:"note",style:"margin-top:6px",text:draft.setup?"Modifiez vos promos ci-dessous. L'aperçu se met à jour en direct. Rien n'est visible des clients avant « Enregistrer et publier »."
+      :"Bienvenue. Renseignez votre magasin et votre adresse e-mail (les réservations y arriveront), puis remplacez les exemples par vos vraies promos."})));
+  box.append(el("fieldset",null,el("legend",{text:"Votre magasin"}),
+    el("div",{class:"fgrid"},
+      field("Nom du magasin","f-name",s.name,function(v){s.name=v;renderHead()},{auto:"organization"}),
+      field("E-mail de réservation","f-email",s.email,function(v){s.email=v.trim();renderHead();updateMessage()},{type:"email",ph:"magasin@exemple.fr"}),
+      field("Téléphone","f-phone",s.phone,function(v){s.phone=v;renderHead()},{type:"tel"}),
+      field("Adresse","f-addr",s.address,function(v){s.address=v;renderHead()}),
+      field("Horaires","f-hours",s.hours,function(v){s.hours=v;renderHead()},{ph:"Lun-Sam 8h-19h"}))));
+  box.append(codeFieldset());
+  var fs=el("fieldset",null,el("legend",{text:"Vos promotions"}));
+  var hasEx=draft.promos.some(function(p){return p.example});
+  var bar=el("div",{class:"actions"},
+    el("button",{class:"btn small",type:"button",text:"Ajouter une promo",onclick:function(){
+      draft.promos.unshift({id:uid(),title:"",desc:"",price:null,old:null,until:"",example:false});
+      renderPro();refresh(); var f=$("t-"+draft.promos[0].id); if(f)f.focus();
+    }}));
+  if(hasEx)bar.append(el("button",{class:"btn ghost small",type:"button",text:"Supprimer les exemples",onclick:function(){
+    draft.promos=draft.promos.filter(function(p){return !p.example}); renderPro();refresh();
+  }}));
+  fs.append(bar);
+  draft.promos.forEach(function(p){
+    var touch=function(){p.example=false};
+    fs.append(el("div",{class:"ped"},
+      field("Produit","t-"+p.id,p.title,function(v){p.title=v;touch();refresh()},{wide:true}),
+      field("Description","d-"+p.id,p.desc,function(v){p.desc=v;touch();renderGrid()},{wide:true,area:true}),
+      photoBlock(p,touch),
+      field("Prix promo (€)","pr-"+p.id,p.price,function(v){p.price=num(v);touch();refresh()},{type:"number",step:"0.01",min:0}),
+      field("Ancien prix (€)","o-"+p.id,p.old,function(v){p.old=num(v);touch();renderGrid()},{type:"number",step:"0.01",min:0}),
+      field("Valable jusqu'au","u-"+p.id,p.until,function(v){p.until=v;touch();refresh()},{type:"date"}),
+      el("div",{class:"row"},
+        el("span",{class:"note",text:p.example?"Exemple à remplacer ou supprimer":""}),
+        el("button",{class:"btn ghost small",type:"button",text:"Supprimer",onclick:function(){
+          draft.promos=draft.promos.filter(function(x){return x.id!==p.id}); delete basket[p.id]; renderPro();refresh();
+        }}))));
+  });
+  box.append(fs);
+  box.append(el("div",{class:"actions"},
+    el("button",{class:"btn",id:"saveBtn",type:"button",text:"Enregistrer et publier",onclick:save}),
+    el("button",{class:"btn ghost",type:"button",text:"Annuler",onclick:function(){draft=null;renderPro();refresh();$("proBtn").hidden=false}})));
+  box.append(el("p",{class:"msg",id:"saveMsg",role:"status"}));
+}
+function clean(d){
+  return {setup:true,
+    shop:{name:d.shop.name.trim(),email:d.shop.email.trim(),phone:d.shop.phone.trim(),address:d.shop.address.trim(),hours:d.shop.hours.trim()},
+    promos:d.promos.filter(function(p){return p.title.trim()}).map(function(p){
+      return {id:p.id,title:p.title.trim(),desc:(p.desc||"").trim(),price:p.price,old:p.old,until:p.until||"",img:imgOk(p.img)?p.img:"",example:!!p.example}})};
+}
+function jsonSafe(o){return JSON.stringify(o).replace(/</g,"\\u003c")}
+function buildHtml(s){
+  var css=$("css").textContent, code=$("code").textContent;
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+RESET+'</style></head><body>'
+    +'<title>'+TITLE+'</title>'+META
+    +'<style id="css">'+css+'</style>'
+    +'<script id="state" type="application/json">'+jsonSafe(s)+'<\/script>'
+    +'<div id="app"></div>'
+    +'<script id="code">'+code+'<\/script>'
+    +'</body></html>';
+}
+async function save(){
+  var msg=$("saveMsg"), btn=$("saveBtn");
+  if(!art){msg.textContent="L'enregistrement n'est pas disponible dans cet affichage.";return}
+  var next=clean(draft);
+  if(next.shop.email&&!validEmail(next.shop.email)){msg.textContent="L'adresse e-mail n'a pas un format valide.";return}
+  var pro=state.pro||null;
+  if(!codeDraft.remove&&codeDraft.value){
+    if(codeDraft.value.length<6){msg.textContent="Le code doit faire au moins 6 caractères.";return}
+    if(!(window.crypto&&crypto.subtle)){msg.textContent="Le code d'accès n'est pas disponible dans cet affichage.";return}
+  }
+  btn.disabled=true; msg.textContent="Publication en cours…";
+  try{
+    if(codeDraft.remove)pro=null;
+    else if(codeDraft.value)pro=await makePro(codeDraft.value);
+    if(pro)next.pro=pro;
+    await art.publish(buildHtml(next));
+    msg.textContent="Publié. La page se recharge.";
+  }catch(e){
+    btn.disabled=false;
+    var c=e&&e.code;
+    if(c==="conflict"){
+      try{sessionStorage.setItem("promos-draft",JSON.stringify(draft))}catch(x){}
+      msg.textContent="Une autre version vient d'être publiée. La page se recharge et vos modifications sont conservées.";
+    } else if(c==="not_writer"||c==="not_granted"||c==="consent_required"){
+      msg.textContent="Votre compte peut voir la page mais pas la modifier. Demandez un accès en modification au propriétaire.";
+    } else if(c==="rate_limited"){
+      msg.textContent="Trop d'enregistrements rapprochés. Patientez un instant puis réessayez.";
+    } else {
+      msg.textContent="L'enregistrement a échoué. Réessayez dans un instant.";
+    }
+  }
+}
+function openPro(restored){
+  draft=restored||JSON.parse(JSON.stringify(state));
+  codeDraft={value:"",remove:false};
+  $("proBtn").hidden=true; renderPro(); refresh();
+  $("pro").scrollIntoView({block:"start"});
+}
+$("proBtn").addEventListener("click",function(){ if(state.pro&&state.pro.salt&&state.pro.hash)showLock(); else openPro(); });
+
+/* ---------- démarrage ---------- */
+refresh();
+(async function(){
+  try{ var u=await window.claude.use("user"); canEdit=!!(u&&await u.canEdit()); }catch(e){}
+  try{ art=await window.claude.use("artifact"); }catch(e){}
+  if(canEdit){ try{ assets=await window.claude.use("assets"); }catch(e){} }
+  if(canEdit&&art){
+    var saved=null;
+    try{ var raw=sessionStorage.getItem("promos-draft"); if(raw){saved=JSON.parse(raw);sessionStorage.removeItem("promos-draft")} }catch(e){}
+    if(saved&&saved.shop&&Array.isArray(saved.promos))openPro(saved);
+    else if(!state.setup)openPro();
+    else $("proBtn").hidden=false;
+  } else {
+    $("foot").hidden=false;
+  }
+})();
+})();
+</script></body></html>
